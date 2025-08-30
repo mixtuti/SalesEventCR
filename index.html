@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>同人即売会・販売管理 & 電卓</title>
+    <style>
+    :root{
+        --bg:#0f1115;
+        --panel:#161a23;
+        --panel-2:#1c2230;
+        --text:#eef2ff;
+        --muted:#a7b2c5;
+        --accent:#7aa2ff;
+        --accent-2:#48d597;
+        --danger:#ff6b6b;
+        --warn:#ffad42;
+    }
+    *{
+        box-sizing:border-box
+    }
+    body{
+        margin:0;
+        background:var(--bg);
+        color:var(--text);
+        font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";
+    }
+    header{
+        position:sticky;
+        top:0;
+        z-index:5;
+        background:linear-gradient(180deg,var(--bg),rgba(0,0,0,0));
+        padding:10px 12px 6px;
+        border-bottom:1px solid #202636
+    }
+    header h1{
+        font-size:18px;
+        margin:0
+    }
+    header small{
+        color:var(--muted)
+    }
+    .wrap{
+        display:grid;
+        grid-template-columns:1fr;
+        gap:10px;
+        padding:10px
+    }
+    @media (min-width:900px){
+        .wrap{grid-template-columns:1.1fr 1fr}
+    }
+
+    .panel{
+        background:var(--panel);
+        border:1px solid #202636;
+        border-radius:14px;
+        overflow:hidden
+    }
+    .panel h2{
+        font-size:14px;
+        margin:0;
+        padding:10px 12px;
+        border-bottom:1px solid #202636;
+        color:var(--muted);
+        display:flex;
+        align-items:center;
+        gap:8px
+    }
+    .panel .content{
+        padding:10px
+    }
+
+    .row{
+        display:flex;
+        gap:8px;
+        align-items:center;
+        flex-wrap:wrap
+    }
+    .row > *{
+        flex:1
+    }
+    .field{
+        display:flex;
+        flex-direction:column;
+        gap:6px
+    }
+    input,
+    select,
+    button,
+    textarea{
+        width:100%;
+        padding:12px 12px;
+        border-radius:12px;
+        border:1px solid #263147;
+        background:var(--panel-2);
+        color:var(--text);
+        font-size:16px
+    }
+    input[type="number"]{
+        appearance:textfield
+    }
+    button{
+        cursor:pointer
+    }
+    button.primary{
+        background:linear-gradient(180deg,var(--accent),#4a78ff);
+        border:0;
+        color:white;
+        font-weight:600
+    }
+    button.success{
+        background:linear-gradient(180deg,var(--accent-2),#20b078);
+        border:0;color:#042316
+    }
+    button.ghost{
+        background:transparent;
+        border:1px dashed #3a4a6a;
+        color:var(--muted)
+    }
+    button.danger{
+        background:linear-gradient(180deg,var(--danger),#e23a3a);
+        border:0;
+        color:white
+    }
+    button.warn{
+        background:linear-gradient(180deg,var(--warn),#ff8a00);
+        border:0;color:#23160a
+    }
+    button:disabled{
+        opacity:.5;
+        cursor:not-allowed
+    }
+
+    .grid{
+        display:grid;
+        gap:8px
+    }
+    .grid.items{
+        grid-template-columns:repeat(2,1fr)
+    }
+    @media (min-width:480px){
+        .grid.items{grid-template-columns:repeat(3,1fr)}
+    }
+    @media (min-width:900px){
+        .grid.items{grid-template-columns:repeat(2,1fr)}
+    }
+
+    .item-card{
+        background:var(--panel-2);
+        border:1px solid #263147;
+        border-radius:12px;
+        padding:10px;
+        display:flex;
+        flex-direction:column;
+        gap:8px
+    }
+    .item-title{
+        display:flex;
+        gap:8px;
+        align-items:center;
+        flex-wrap:wrap;
+        justify-content:space-between
+    }
+    .badges{
+        display:flex;
+        gap:6px;
+        align-items:center
+    }
+    .badge{
+        font-size:12px;
+        color:var(--muted)
+    }
+    .qty-row{
+        display:flex;
+        gap:6px
+    }
+    .qty-row button{
+        width:42px
+    }
+
+    .cart-row{
+        display:grid;
+        grid-template-columns:1fr auto auto auto;
+        gap:6px;
+        align-items:center;
+        border-bottom:1px dashed #2a344a;
+        padding:8px 0
+    }
+    .cart-row input{
+        padding:8px
+    }
+
+    .tabs{
+        display:flex;
+        border-bottom:1px solid #202636
+    }
+    .tabs button{
+        border:0;
+        background:transparent;
+        padding:10px 12px;
+        color:var(--muted);
+        border-bottom:2px solid transparent
+    }
+    .tabs button.active{
+        color:var(--text);
+        border-bottom-color:var(--accent)
+    }
+
+    .list{
+        display:flex;
+        flex-direction:column;
+        gap:10px
+    }
+    .sale-card{
+        background:var(--panel-2);
+        border:1px solid #263147;
+        border-radius:12px;
+        padding:10px
+    }
+    .sale-head{
+        display:flex;
+        justify-content:space-between;
+        gap:10px;
+        color:var(--muted);
+        font-size:14px
+    }
+    .sale-items{
+        margin-top:6px;
+        font-size:14px
+    }
+    .right{
+        margin-left:auto
+    }
+
+    .sticky-actions{
+        position:sticky;
+        bottom:0;
+        background:linear-gradient(180deg,rgba(15,17,21,0),var(--bg));
+        padding:10px;
+        display:flex;
+        gap:8px
+    }
+
+    .pill{
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        line-height:1;
+    }
+    .pill-check input[type="checkbox"]{
+        width:18px;
+        height:18px;
+        margin:0;
+        flex:0 0 auto;
+        vertical-align:middle;
+        transform: translateY(1px);
+    }
+
+    .footer{
+        padding:30px 12px;
+        color:var(--muted);
+        text-align:center
+    }
+    .hr{
+        border-top:1px dashed #2a344a;
+        margin:10px 0
+    }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>同人即売会・販売管理</h1>
+    </header>
+
+    <div class="wrap">
+        <!-- 左：商品一覧 -->
+        <section class="panel" id="panel-items">
+            <h2>商品</h2>
+            <div class="content">
+                <div class="row" style="margin-bottom:8px">
+                <input id="search" placeholder="商品検索（名前・タグ）" oninput="renderItems()" />
+                <button class="ghost" onclick="openTab('settings')">商品管理へ</button>
+                </div>
+                <div class="grid items" id="items"></div>
+            </div>
+        </section>
+
+        <!-- 右：カート＆決済 -->
+        <section class="panel" id="panel-cart">
+            <h2>カート / 決済</h2>
+            <div class="content">
+                <div id="cart"></div>
+                <div class="row" style="margin-top:8px">
+                    <input id="note" placeholder="メモ（例：お釣り100円、割引など）" />
+                </div>
+                <div class="row" style="margin-top:8px">
+                    <div class="pill">税率 <span id="taxRateLabel"></span>%</div>
+                    <label class="pill pill-check">
+                        <input type="checkbox" id="taxIncludedToggle" onchange="renderCart()" />
+                        <span>表示は税込</span>
+                    </label>
+                    <div class="right pill">小計 <span id="subTotal">0</span> 円</div>
+                </div>
+                <div class="row" style="margin-top:6px">
+                    <div class="pill">税額 <span id="taxAmount">0</span> 円</div>
+                    <div class="right pill">合計 <strong id="grandTotal">0</strong> 円</div>
+                </div>
+
+                <!-- お釣り計算 -->
+                <div class="hr"></div>
+                <div class="row">
+                    <div class="field">
+                        <label>お預かり（円）</label>
+                        <input id="cashReceived" inputmode="numeric" placeholder="0" oninput="computeChange()" />
+                    </div>
+                    <div class="field">
+                        <label>お釣り（円）</label>
+                        <input id="changeOut" disabled placeholder="0" />
+                    </div>
+                </div>
+                <div class="row" style="gap:6px;margin-top:6px">
+                    <button class="ghost" onclick="quickCash(1000)">+1,000</button>
+                    <button class="ghost" onclick="quickCash(500)">+500</button>
+                    <button class="ghost" onclick="quickCash(100)">+100</button>
+                    <button class="ghost" onclick="setExact()">ジャスト</button>
+                    <button class="ghost" onclick="clearCash()">クリア</button>
+                </div>
+
+                <div class="sticky-actions">
+                    <button class="ghost" onclick="clearCart()">カートを空に</button>
+                    <button class="warn" onclick="undoLastSale()">直前の決済を取り消し</button>
+                    <button class="primary" onclick="pay()" id="payBtn" disabled>決済（売上記録）</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 下段：売上 / 設定 -->
+        <section class="panel" id="panel-sales">
+            <div class="tabs">
+                <button id="tab-sales" class="active" onclick="openTab('sales')">売上一覧</button>
+                <button id="tab-stats" onclick="openTab('stats')">売上サマリ</button>
+                <button id="tab-settings" onclick="openTab('settings')">設定・商品管理</button>
+            </div>
+            <div class="content" id="tab-container"></div>
+        </section>
+    </div>
+    
+    <div class="footer">© 同人即売会・販売管理</div>
+
+    <script>
+        // ====== データ層（localStorage） ======
+        const DB_KEYS = {
+            items: 'dj_items_v2', // [{id,name,price,tags,stock?}]
+            sales: 'dj_sales_v1',
+            settings: 'dj_settings_v1'
+        };
+
+        const uid = () => Math.random().toString(36).slice(2,10);
+        const load = (k, fallback) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? fallback; }catch{ return fallback; } };
+        const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+        let items = load(DB_KEYS.items, [
+            {id: uid(), name:'新刊 A', price: 700, tags:'新刊', stock: 20},
+            {id: uid(), name:'既刊 B', price: 500, tags:'既刊', stock: 15},
+            {id: uid(), name:'ポストカード', price: 200, tags:'グッズ', stock: 50},
+        ]);
+        let sales = load(DB_KEYS.sales, []);
+        let settings = load(DB_KEYS.settings, { taxRate: 10, taxIncluded: false });
+
+        // ====== UI 状態 ======
+        let cart = []; // [{id,name,price,qty}]
+        let lastSaleId = null;
+
+        // ====== 在庫（表示は「在庫 - カート数量」） ======
+        function isFiniteStock(it){ return Number.isFinite(it?.stock); }
+        function getCartQtyById(id){ return cart.filter(x=>x.id===id).reduce((s,x)=>s+x.qty,0); }
+        function getRemaining(it){
+            if(!isFiniteStock(it)) return Infinity; // 在庫未管理（無限扱い）
+            return Math.max(0, (it.stock||0) - getCartQtyById(it.id));
+        }
+
+        // ====== ユーティリティ ======
+        function yen(n){ return (Math.round((+n + Number.EPSILON)*1)/1).toLocaleString('ja-JP'); }
+        function toJPY(n){ return Math.round(+n); }
+        function escapeHtml(str){ return String(str).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+        // ====== 商品レンダリング ======
+        function renderItems(){
+        const q = (document.getElementById('search')?.value||'').toLowerCase();
+        const root = document.getElementById('items');
+        root.innerHTML = '';
+        items
+            .filter(it => !q || it.name.toLowerCase().includes(q) || (it.tags||'').toLowerCase().includes(q))
+            .forEach(it => {
+            const div = document.createElement('div');
+            const rem = getRemaining(it);
+            const disabled = rem<=0 ? 'disabled' : '';
+            const stockBadge = isFiniteStock(it) ? `<span class="badge">残り ${rem}</span>` : `<span class="badge">在庫∞</span>`;
+            div.className = 'item-card';
+            div.innerHTML = `
+                <div class="item-title">
+                <strong>${it.name}</strong>
+                <div class="badges">
+                    <span class="badge">¥${yen(it.price)}</span>
+                    ${stockBadge}
+                </div>
+                </div>
+                <div class="qty-row">
+                <button onclick="addToCart('${it.id}', -1)">-</button>
+                <input id="qty-${it.id}" type="number" min="1" value="1" ${disabled} />
+                <button ${disabled} onclick="addToCart('${it.id}', 1)">+</button>
+                <button class="success" ${disabled} onclick="addToCartCustomQty('${it.id}')">追加</button>
+                </div>
+            `;
+            root.appendChild(div);
+            });
+        }
+
+        function addToCartCustomQty(id){
+            const inp = document.getElementById(`qty-${id}`);
+            const qty = Math.max(1, parseInt(inp?.value||'1',10));
+            addToCart(id, qty);
+        }
+
+        function addToCart(id, qty=1){
+            const it = items.find(x=>x.id===id); if(!it) return;
+            let addQty = qty;
+            const rem = getRemaining(it);
+            if(qty>0 && isFiniteStock(it)){
+                if(rem<=0) return;
+                addQty = Math.min(qty, rem);
+            }
+            const row = cart.find(x=>x.id===id && x.price===it.price);
+            if(row){ 
+                row.qty = Math.max(0, row.qty + addQty);
+            }
+            else if(addQty>0){
+                cart.push({id:it.id,name:it.name,price:it.price,qty:addQty});
+            }
+            cart = cart.filter(x=>x.qty>0);
+            renderCart();
+            renderItems();
+        }
+
+        // ====== カート表示 ======
+        function renderCart(){
+            document.getElementById('taxRateLabel').textContent = settings.taxRate;
+
+            const root = document.getElementById('cart');
+            root.innerHTML = '';
+            if (cart.length === 0) {
+                root.innerHTML = '<div class="badge">カートは空です</div>';
+            }
+
+            cart.forEach((r, idx) => {
+                const row = document.createElement('div');
+                row.className = 'cart-row';
+                row.innerHTML = `
+                <div>
+                    <strong>${r.name}</strong><div class="badge">単価 ¥${yen(r.price)}</div>
+                </div>
+                <div class="row" style="gap:6px">
+                    <button onclick="chgQty(${idx},-1)">-</button>
+                    <input type="number" min="1" value="${r.qty}" onchange="setQty(${idx}, this.value)" />
+                    <button onclick="chgQty(${idx},1)">+</button>
+                </div>
+                <div>¥${yen(Number(r.price)*Number(r.qty))}</div>
+                <button class="danger" onclick="removeRow(${idx})">削除</button>
+                `;
+                root.appendChild(row);
+            });
+            
+            const sub = cart.reduce((s, r) =>
+                s + (Number(r.price) || 0) * (Number(r.qty) || 0), 0
+            );
+            const tax = Math.floor(sub * (Number(settings.taxRate) || 0) / 100);
+            const grand = sub + tax;
+
+            const taxInc = document.getElementById('taxIncludedToggle').checked;
+            document.getElementById('subTotal').textContent = yen(taxInc ? (sub - tax) : sub);
+            document.getElementById('taxAmount').textContent = yen(tax);
+            document.getElementById('grandTotal').textContent = yen(taxInc ? sub : grand);
+
+            // 「カートに金額>0の行があるか」で判定
+            const hasPayable = cart.some(r => (Number(r.price) || 0) * (Number(r.qty) || 0) > 0);
+            const payBtn = document.getElementById('payBtn');
+            payBtn.disabled = !hasPayable;
+
+            // お釣り再計算
+            computeChange();
+        }
+
+        function chgQty(i, d){ cart[i].qty = Math.max(1, (cart[i].qty||1) + d); renderCart(); renderItems(); }
+        function setQty(i, v){ cart[i].qty = Math.max(1, parseInt(v||'1',10)); renderCart(); renderItems(); }
+        function removeRow(i){ cart.splice(i,1); renderCart(); renderItems(); }
+        function clearCart(){ cart=[]; renderCart(); renderItems(); }
+
+        // ====== お釣り計算 ======
+        function parseIntSafe(v){ const n = parseInt(String(v).replace(/[^0-9-]/g,''),10); return isNaN(n)?0:n; }
+        function getGrandTotalNow(){
+            const sub = cart.reduce((s,r)=>s+r.price*r.qty,0);
+            const tax = Math.floor(sub * (settings.taxRate/100));
+            return sub + tax;
+        }
+        function computeChange(){
+            const inp = document.getElementById('cashReceived'); if(!inp) return;
+            const received = parseIntSafe(inp.value||'0');
+            const change = Math.max(0, received - getGrandTotalNow());
+            const out = document.getElementById('changeOut'); if(out) out.value = change.toLocaleString('ja-JP');
+        }
+        function quickCash(a){ const inp = document.getElementById('cashReceived'); if(!inp) return; inp.value = parseIntSafe(inp.value) + a; computeChange(); }
+        function setExact(){ const inp = document.getElementById('cashReceived'); if(!inp) return; inp.value = getGrandTotalNow(); computeChange(); }
+        function clearCash(){ const inp = document.getElementById('cashReceived'); if(!inp) return; inp.value = ''; computeChange(); }
+
+        // ====== 決済（売上記録 & 在庫確定減算） ======
+        function pay(){
+            if(cart.length===0) return;
+            const sub = cart.reduce((s,r)=>s + r.price*r.qty, 0);
+            const tax = Math.floor(sub * (settings.taxRate/100));
+            const total = sub + tax;
+            const now = new Date();
+            const sale = {
+                id: uid(),
+                timestampISO: now.toISOString(),
+                localTime: now.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', hour12:false }),
+                items: cart.map(r=>({id:r.id,name:r.name,price:r.price,qty:r.qty,subtotal:r.price*r.qty})),
+                note: (document.getElementById('note').value||'').trim(),
+                subtotal: sub, tax, total
+            };
+
+            // 在庫を減算（確定）
+            sale.items.forEach(si=>{
+                const it = items.find(x=>x.id===si.id);
+                if(it && isFiniteStock(it)){
+                it.stock = Math.max(0, (it.stock||0) - si.qty);
+                }
+            });
+            save(DB_KEYS.items, items);
+
+            sales.push(sale); save(DB_KEYS.sales, sales);
+            lastSaleId = sale.id;
+            clearCart();
+            document.getElementById('note').value='';
+            renderItems();
+            renderSales();
+            openTab('sales');
+        }
+
+        // ====== 直前の決済を取り消し（在庫ロールバック） ======
+        function undoLastSale(){
+            if(!lastSaleId) return;
+            const idx = sales.findIndex(s=>s.id===lastSaleId);
+            if(idx>=0){
+                const sale = sales[idx];
+                sale.items.forEach(si=>{
+                    const it = items.find(x=>x.id===si.id);
+                    if(it && isFiniteStock(it)){
+                        it.stock = (it.stock||0) + si.qty;
+                    }
+                });
+                save(DB_KEYS.items, items);
+
+                sales.splice(idx,1);
+                save(DB_KEYS.sales, sales);
+                renderItems();
+                renderSales();
+                lastSaleId=null;
+            }
+        }
+
+        // ====== 売上タブ ======
+        function openTab(name){
+            document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+            document.getElementById('tab-'+name).classList.add('active');
+            const c = document.getElementById('tab-container');
+            c.innerHTML='';
+            if(name==='sales') renderSales();
+            if(name==='stats') renderStats();
+            if(name==='settings') renderSettings();
+        }
+
+        function renderSales(){
+            const c = document.getElementById('tab-container');
+            c.innerHTML = `
+                <div class="row">
+                <button class="primary" onclick="exportCSV()">CSV 出力</button>
+                <button class="ghost" onclick="exportJSON()">JSON バックアップ</button>
+                <button class="danger" onclick="clearSales()">売上を全消去</button>
+                </div>
+                <div class="list" id="sales-list"></div>
+            `;
+            const list = document.getElementById('sales-list');
+            if(sales.length===0){ list.innerHTML = '<div class="badge">売上はまだありません</div>'; return; }
+            [...sales].reverse().forEach(s=>{
+                const div = document.createElement('div');
+                div.className='sale-card';
+                const itemsHtml = s.items.map(it=>`<div>・${it.name} ×${it.qty} ＝ ¥${yen(it.subtotal)}</div>`).join('');
+                div.innerHTML = `
+                <div class="sale-head">
+                    <div>${s.localTime}</div>
+                    <div>小計 ¥${yen(s.subtotal)} ／ 税 ¥${yen(s.tax)} ／ 合計 <strong>¥${yen(s.total)}</strong></div>
+                </div>
+                <div class="sale-items">${itemsHtml}</div>
+                ${s.note? `<div class="badge">メモ：${escapeHtml(s.note)}</div>`:''}
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function clearSales(){
+            if(!confirm('売上データをすべて削除します。よろしいですか？')) return;
+            sales = []; save(DB_KEYS.sales, sales); renderSales();
+        }
+
+        function exportCSV(){
+            const rows = [
+                ['日時(ローカル)','日時(ISO)','商品名','単価','数量','小計','小計(伝票)','税','合計','メモ']
+            ];
+            sales.forEach(s=>{
+                const common = [s.localTime, s.timestampISO, '', '', '', '', s.subtotal, s.tax, s.total, s.note||''];
+                if (s.items.length === 0) rows.push(common);
+                s.items.forEach(it=>{
+                const row = [...common];
+                row[2] = it.name;
+                row[3] = it.price;
+                row[4] = it.qty;
+                row[5] = it.subtotal;
+                rows.push(row);
+                });
+            });
+
+            // 各セルをCSV用にダブルクオートで囲み、内部の " は "" に
+            const csv = rows
+                .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+                .join('\r\n'); // ← 改行は文字列で
+
+            // Excel向けにUTF-8 BOM を先頭に付与
+            const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `sales_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(a);   // Safari対策（一部で必要）
+            a.click();
+            a.remove();
+            setTimeout(()=>URL.revokeObjectURL(a.href), 1000); // 後片付け
+        }
+
+
+        function exportJSON(){
+            const payload = { exportedAt: new Date().toISOString(), items, sales, settings };
+            const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+        }
+
+        // ====== サマリ ======
+        function renderStats(){
+            const c = document.getElementById('tab-container');
+            const sumTotal = sales.reduce((s,x)=>s+x.total,0);
+            const byItem = {};
+            sales.forEach(s=>s.items.forEach(it=>{
+                byItem[it.name] ||= {qty:0, revenue:0};
+                byItem[it.name].qty += it.qty; byItem[it.name].revenue += it.subtotal;
+            }));
+            const rows = Object.entries(byItem).sort((a,b)=>b[1].revenue-a[1].revenue)
+                .map(([name,agg])=>`<tr><td>${name}</td><td style="text-align:right">${agg.qty}</td><td style="text-align:right">¥${yen(agg.revenue)}</td></tr>`).join('');
+
+            c.innerHTML = `
+                <div class="row">
+                <div class="pill">売上総額：<strong>¥${yen(sumTotal)}</strong></div>
+                <button class="ghost" onclick="exportCSV()">CSV 出力</button>
+                </div>
+                <div class="hr"></div>
+                <div class="badge">商品別内訳</div>
+                <table style="width:100%;border-collapse:collapse">
+                <thead><tr><th style="text-align:left">商品名</th><th style="text-align:right">数量</th><th style="text-align:right">売上</th></tr></thead>
+                <tbody>${rows||'<tr><td colspan="3" class="badge">データなし</td></tr>'}</tbody>
+                </table>
+            `;
+        }
+
+        // ====== 設定・商品管理 ======
+        function renderSettings(){
+            const c = document.getElementById('tab-container');
+            c.innerHTML = `
+                <div class="row">
+                <div class="field">
+                    <label>消費税率（%）</label>
+                    <input id="taxRateInp" type="number" min="0" max="100" value="${settings.taxRate}" />
+                </div>
+                <div class="field">
+                    <label>税込表示をデフォルト有効</label>
+                    <select id="taxIncSel"><option value="false">しない</option><option value="true" ${settings.taxIncluded?'selected':''}>する</option></select>
+                </div>
+                <div class="field" style="align-self:flex-end">
+                    <button class="primary" onclick="saveSettings()">設定を保存</button>
+                </div>
+                </div>
+
+                <div class="hr"></div>
+
+                <div class="row">
+                <div class="field">
+                    <label>商品名</label>
+                    <input id="itemName" placeholder="例：新刊C" />
+                </div>
+                <div class="field">
+                    <label>価格 (円)</label>
+                    <input id="itemPrice" type="number" min="0" placeholder="700" />
+                </div>
+                <div class="field">
+                    <label>初期在庫</label>
+                    <input id="itemStock" type="number" min="0" placeholder="例：30" />
+                </div>
+                <div class="field">
+                    <label>タグ（検索用 / 任意）</label>
+                    <input id="itemTags" placeholder="本/新刊, グッズ など" />
+                </div>
+                <div class="field" style="align-self:flex-end">
+                    <button class="success" onclick="addItem()">商品を追加</button>
+                </div>
+                </div>
+
+                <div class="hr"></div>
+
+                <div class="badge">登録商品</div>
+                <div class="list" id="item-list"></div>
+
+                <div class="hr"></div>
+
+                <div class="row">
+                <input type="file" id="importFile" accept="application/json" />
+                <button class="ghost" onclick="importJSON()">JSON から復元</button>
+                <button class="danger" onclick="resetAll()">すべて初期化</button>
+                </div>
+            `;
+            const list = document.getElementById('item-list');
+            if(items.length===0){ list.innerHTML = '<div class="badge">商品は未登録です</div>'; }
+            items.forEach(it=>{
+                const row = document.createElement('div');
+                row.className = 'sale-card';
+                const stockVal = isFiniteStock(it) ? it.stock : '';
+                row.innerHTML = `
+                <div class="row">
+                    <input value="${it.name}" onchange="editItem('${it.id}','name',this.value)" />
+                    <input type="number" min="0" value="${it.price}" onchange="editItem('${it.id}','price',parseInt(this.value||'0',10))" />
+                    <input type="number" min="0" placeholder="在庫(空=未管理)" value="${stockVal}" onchange="editItem('${it.id}','stock', this.value===''? undefined : parseInt(this.value||'0',10))" />
+                    <input value="${it.tags||''}" onchange="editItem('${it.id}','tags',this.value)" />
+                    <button class="danger" onclick="deleteItem('${it.id}')">削除</button>
+                </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function saveSettings(){
+            const rate = Math.max(0, Math.min(100, parseInt(document.getElementById('taxRateInp').value||'0',10)));
+            const inc = document.getElementById('taxIncSel').value === 'true';
+            settings.taxRate = rate; settings.taxIncluded = inc; save(DB_KEYS.settings, settings);
+            document.getElementById('taxIncludedToggle').checked = settings.taxIncluded;
+            renderCart();
+            alert('設定を保存しました');
+        }
+
+        function addItem(){
+            const name = (document.getElementById('itemName').value||'').trim();
+            const price = toJPY(document.getElementById('itemPrice').value||'');
+            const stockStr = document.getElementById('itemStock').value;
+            const stock = stockStr === '' ? undefined : Math.max(0, parseInt(stockStr||'0',10));
+            const tags = (document.getElementById('itemTags').value||'').trim();
+            if(!name || !isFinite(price)) return;
+            const newItem = {id:uid(), name, price, tags};
+            if(stockStr !== '') newItem.stock = stock;
+            items.push(newItem); save(DB_KEYS.items, items);
+            document.getElementById('itemName').value='';
+            document.getElementById('itemPrice').value='';
+            document.getElementById('itemStock').value='';
+            document.getElementById('itemTags').value='';
+            renderItems();
+            renderSettings();
+        }
+        function editItem(id, key, val){ const it = items.find(x=>x.id===id); if(!it) return; it[key]=val; save(DB_KEYS.items, items); renderItems(); }
+        function deleteItem(id){ if(!confirm('削除しますか？')) return; items = items.filter(x=>x.id!==id); save(DB_KEYS.items, items); renderItems(); renderSettings(); }
+
+        function resetAll(){
+            if(!confirm('すべてのデータ（商品・売上・設定）を初期化します。よろしいですか？')) return;
+            items = []; sales = []; settings = {taxRate:10, taxIncluded:false};
+            save(DB_KEYS.items, items); save(DB_KEYS.sales, sales); save(DB_KEYS.settings, settings);
+            renderItems();
+            openTab('settings');
+            renderCart();
+        }
+
+        function importJSON(){
+            const f = document.getElementById('importFile').files[0]; if(!f) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try{
+                    const obj = JSON.parse(reader.result);
+                    if(obj.items) items = obj.items;
+                    if(obj.sales) sales = obj.sales;
+                    if(obj.settings) settings = obj.settings;
+                    save(DB_KEYS.items, items);
+                    save(DB_KEYS.sales, sales);
+                    save(DB_KEYS.settings, settings);
+                    document.getElementById('taxIncludedToggle').checked = settings.taxIncluded;
+                    renderItems();
+                    renderSales();
+                    renderSettings();
+                    renderCart();
+                    alert('復元しました');
+                }
+                catch(e){
+                    alert('JSON の読み込みに失敗しました');
+                }
+            };
+            reader.readAsText(f);
+        }
+
+        // ====== 初期化 ======
+        window.addEventListener('DOMContentLoaded', ()=>{
+            document.getElementById('taxIncludedToggle').checked = settings.taxIncluded;
+            document.getElementById('taxRateLabel').textContent = settings.taxRate;
+            renderItems();
+            renderCart();
+            openTab('sales');
+        });
+    </script>
+</body>
+</html>
